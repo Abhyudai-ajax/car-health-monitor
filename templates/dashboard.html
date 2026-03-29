@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Car Health Monitor</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:       #0d0f0e;
+    --bg2:      #141614;
+    --bg3:      #1a1d1a;
+    --border:   #252825;
+    --text:     #e8ebe8;
+    --muted:    #6b7068;
+    --accent:   #1D9E75;
+    --warn:     #BA7517;
+    --danger:   #E24B4A;
+    --good:     #1D9E75;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    min-height: 100vh;
+    padding: 0;
+    overflow-x: hidden;
+  }
+
+  /* ── Header ── */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 32px;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    background: var(--bg);
+    z-index: 10;
+  }
+
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 18px;
+    letter-spacing: -0.5px;
+    color: var(--text);
+  }
+  .logo span { color: var(--accent); }
+
+  .live-badge {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+  }
+  .pulse {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: pulse 1.8s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50%       { opacity: 0.4; transform: scale(0.7); }
+  }
+
+  /* ── Layout ── */
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 32px 24px 60px;
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    grid-template-rows: auto auto;
+    gap: 20px;
+  }
+
+  /* ── Cards ── */
+  .card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+  }
+  .card-label {
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  /* ── Gauge ── */
+  .gauge-card {
+    grid-row: span 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .gauge-wrap {
+    position: relative;
+    width: 240px;
+    height: 140px;
+    margin: 8px auto 0;
+  }
+
+  .gauge-svg { width: 100%; height: 100%; overflow: visible; }
+
+  .gauge-track {
+    fill: none;
+    stroke: var(--border);
+    stroke-width: 14;
+    stroke-linecap: round;
+  }
+  .gauge-fill {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 14;
+    stroke-linecap: round;
+    stroke-dasharray: 251.2;
+    stroke-dashoffset: 251.2;
+    transition: stroke-dashoffset 1s cubic-bezier(0.4,0,0.2,1),
+                stroke 0.6s ease;
+  }
+
+  .gauge-score {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 52px;
+    fill: var(--text);
+    text-anchor: middle;
+    dominant-baseline: central;
+    transition: fill 0.6s ease;
+  }
+  .gauge-unit {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    fill: var(--muted);
+    text-anchor: middle;
+  }
+
+  .status-badge {
+    margin-top: 20px;
+    display: inline-block;
+    padding: 5px 16px;
+    border-radius: 100px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 0.06em;
+    border: 1.5px solid currentColor;
+    transition: color 0.5s, border-color 0.5s;
+  }
+
+  .alert-box {
+    margin-top: 20px;
+    width: 100%;
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-size: 12px;
+    line-height: 1.6;
+    border: 1px solid;
+    transition: all 0.4s ease;
+  }
+  .alert-box.ok     { background: #0f1f18; border-color: #1D9E75; color: #5DCAA5; }
+  .alert-box.warn   { background: #1f1608; border-color: #BA7517; color: #EF9F27; }
+  .alert-box.danger { background: #1f0d0d; border-color: #E24B4A; color: #F09595; }
+
+  .recs-list {
+    margin-top: 20px;
+    width: 100%;
+    list-style: none;
+  }
+  .recs-list li {
+    font-size: 12px;
+    color: var(--muted);
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    line-height: 1.5;
+    transition: color 0.4s;
+  }
+  .recs-list li:last-child { border-bottom: none; }
+  .recs-list li::before { content: "→"; color: var(--accent); flex-shrink: 0; }
+
+  /* ── Sensor grid ── */
+  .sensors-card { grid-column: 2; }
+
+  .sensor-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+
+  .sensor-item {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    transition: border-color 0.3s;
+  }
+  .sensor-item.flagged { border-color: var(--danger); }
+
+  .sensor-name {
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .sensor-value {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 22px;
+    color: var(--text);
+    transition: color 0.4s;
+  }
+  .sensor-value.flagged { color: var(--danger); }
+  .sensor-unit {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  /* ── History chart ── */
+  .history-card { grid-column: 2; }
+
+  .chart-area {
+    width: 100%;
+    height: 100px;
+    position: relative;
+  }
+  .chart-svg { width: 100%; height: 100%; }
+  .chart-line {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: stroke 0.4s;
+  }
+  .chart-area-fill {
+    opacity: 0.08;
+    transition: fill 0.4s;
+  }
+  .threshold-line {
+    stroke: var(--border);
+    stroke-width: 1;
+    stroke-dasharray: 4 4;
+  }
+
+  .last-update {
+    font-size: 11px;
+    color: var(--muted);
+    text-align: right;
+    margin-top: 12px;
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 760px) {
+    main { grid-template-columns: 1fr; }
+    .gauge-card { grid-row: span 1; }
+    .sensors-card, .history-card { grid-column: 1; }
+    .sensor-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Car<span>Health</span>.ai</div>
+  <div class="live-badge">
+    <div class="pulse"></div>
+    LIVE · UPDATES EVERY 3s
+  </div>
+</header>
+
+<main>
+
+  <!-- Gauge card -->
+  <div class="card gauge-card">
+    <div class="card-label">Overall Health Score</div>
+
+    <div class="gauge-wrap">
+      <svg class="gauge-svg" viewBox="0 0 240 140">
+        <!-- Half-circle arc: cx=120 cy=130 r=80, start=180° end=0° -->
+        <path class="gauge-track"
+          d="M 40 130 A 80 80 0 0 1 200 130"/>
+        <path class="gauge-fill" id="gauge-fill"
+          d="M 40 130 A 80 80 0 0 1 200 130"/>
+        <text class="gauge-score" id="gauge-score" x="120" y="112">--</text>
+        <text class="gauge-unit" x="120" y="132">HEALTH %</text>
+      </svg>
+    </div>
+
+    <div class="status-badge" id="status-badge" style="color: var(--muted); border-color: var(--muted)">
+      Loading...
+    </div>
+
+    <div class="alert-box ok" id="alert-box">
+      Fetching sensor data...
+    </div>
+
+    <ul class="recs-list" id="recs-list"></ul>
+  </div>
+
+  <!-- Sensor readings card -->
+  <div class="card sensors-card">
+    <div class="card-label">Live Sensor Readings</div>
+    <div class="sensor-grid" id="sensor-grid">
+      <!-- Injected by JS -->
+    </div>
+  </div>
+
+  <!-- History card -->
+  <div class="card history-card">
+    <div class="card-label">Health Score — Last 30 readings</div>
+    <div class="chart-area">
+      <svg class="chart-svg" id="history-svg" viewBox="0 0 600 100" preserveAspectRatio="none">
+        <!-- Threshold line at 40% -->
+        <line class="threshold-line" x1="0" y1="60" x2="600" y2="60"/>
+        <path class="chart-area-fill" id="chart-fill" fill="var(--accent)" d=""/>
+        <path class="chart-line" id="chart-line" d=""/>
+      </svg>
+    </div>
+    <div class="last-update" id="last-update">—</div>
+  </div>
+
+</main>
+
+<script>
+const HISTORY_MAX = 30;
+let history = [];
+
+const SENSOR_META = {
+  engine_temp_c:        { label: 'Engine Temp',   unit: '°C',  warn: v => v > 105 },
+  rpm_avg:              { label: 'RPM Avg',        unit: 'rpm', warn: v => v > 3800 },
+  oil_pressure_psi:     { label: 'Oil Pressure',   unit: 'PSI', warn: v => v < 20 },
+  oil_life_pct:         { label: 'Oil Life',        unit: '%',   warn: v => v < 15 },
+  fault_code_count:     { label: 'Fault Codes',    unit: '',    warn: v => v > 0 },
+  battery_voltage:      { label: 'Battery',        unit: 'V',   warn: v => v < 12.2 },
+  total_km:             { label: 'Total KM',       unit: 'km',  warn: () => false },
+  km_since_service:     { label: 'Since Service',  unit: 'km',  warn: v => v > 10000 },
+  daily_km:             { label: 'Daily KM',       unit: 'km',  warn: () => false },
+  hard_brakes_per_day:  { label: 'Hard Brakes',    unit: '/day',warn: v => v > 4 },
+  fuel_efficiency_kml:  { label: 'Fuel Eff.',      unit: 'km/L',warn: v => v < 8 },
+};
+
+function scoreToOffset(score) {
+  // Arc length of the half-circle path = π * r = π * 80 ≈ 251.2
+  const arc = 251.2;
+  return arc - (score / 100) * arc;
+}
+
+function updateGauge(score, color) {
+  const fill = document.getElementById('gauge-fill');
+  const scoreEl = document.getElementById('gauge-score');
+  fill.style.strokeDashoffset = scoreToOffset(score);
+  fill.style.stroke = color;
+  scoreEl.textContent = score;
+  scoreEl.style.fill = color;
+}
+
+function updateStatus(status, color, alert) {
+  const badge = document.getElementById('status-badge');
+  const box = document.getElementById('alert-box');
+  badge.textContent = status.toUpperCase();
+  badge.style.color = color;
+  badge.style.borderColor = color;
+
+  if (alert) {
+    box.className = 'alert-box danger';
+    box.textContent = '⚠  Alert — health below threshold. Owner notification triggered.';
+  } else if (status === 'Poor') {
+    box.className = 'alert-box warn';
+    box.textContent = '↯  Warning — health degrading. Monitor closely.';
+  } else {
+    box.className = 'alert-box ok';
+    box.textContent = '✓  All systems operating within normal parameters.';
+  }
+}
+
+function updateRecs(recs) {
+  const list = document.getElementById('recs-list');
+  list.innerHTML = recs.map(r => `<li>${r}</li>`).join('');
+}
+
+function updateSensors(sensors) {
+  const grid = document.getElementById('sensor-grid');
+  grid.innerHTML = Object.entries(SENSOR_META).map(([key, meta]) => {
+    const val = sensors[key];
+    const flagged = meta.warn(val);
+    const display = key === 'total_km' || key === 'km_since_service'
+      ? Math.round(val).toLocaleString()
+      : val;
+    return `
+      <div class="sensor-item ${flagged ? 'flagged' : ''}">
+        <div class="sensor-name">${meta.label}</div>
+        <div class="sensor-value ${flagged ? 'flagged' : ''}">${display}</div>
+        <div class="sensor-unit">${meta.unit}</div>
+      </div>`;
+  }).join('');
+}
+
+function updateHistory(score, color) {
+  history.push(score);
+  if (history.length > HISTORY_MAX) history.shift();
+
+  const w = 600, h = 100, pad = 4;
+  const n = history.length;
+  if (n < 2) return;
+
+  const xStep = (w - pad * 2) / (HISTORY_MAX - 1);
+  const xOffset = (HISTORY_MAX - n) * xStep;
+
+  const pts = history.map((s, i) => {
+    const x = pad + xOffset + i * xStep;
+    const y = h - pad - (s / 100) * (h - pad * 2);
+    return [x, y];
+  });
+
+  const line = pts.map((p, i) => (i === 0 ? `M${p[0]},${p[1]}` : `L${p[0]},${p[1]}`)).join(' ');
+  const last = pts[pts.length - 1];
+  const first = pts[0];
+  const area = `${line} L${last[0]},${h} L${first[0]},${h} Z`;
+
+  document.getElementById('chart-line').setAttribute('d', line);
+  document.getElementById('chart-line').style.stroke = color;
+  document.getElementById('chart-fill').setAttribute('d', area);
+  document.getElementById('chart-fill').style.fill = color;
+}
+
+async function poll() {
+  try {
+    const res  = await fetch('/api/health');
+    const data = await res.json();
+
+    updateGauge(data.health_score, data.color);
+    updateStatus(data.status, data.color, data.alert);
+    updateRecs(data.recommendations);
+    updateSensors(data.sensors);
+    updateHistory(data.health_score, data.color);
+
+    document.getElementById('last-update').textContent =
+      `Last updated: ${data.timestamp}`;
+  } catch (e) {
+    console.error('Poll failed:', e);
+  }
+}
+
+poll();
+setInterval(poll, 3000);
+</script>
+</body>
+</html>

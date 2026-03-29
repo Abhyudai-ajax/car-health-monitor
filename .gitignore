@@ -1,0 +1,7 @@
+*.pkl
+*.npy
+__pycache__/
+*.png
+model_registry.json
+alert_history.csv
+new_car_data.csv
