@@ -1,4 +1,5 @@
 from flask import Flask, jsonify, render_template, request
+from flask_cors import CORS
 import numpy as np
 import pandas as pd
 import pickle
@@ -7,6 +8,12 @@ import random
 import os
 
 app = Flask(__name__)
+
+# ── CORS CONFIG ──────────────────────────────────────────────
+# Development: allow all origins
+# Production: replace "*" with your actual frontend URL
+# e.g. CORS(app, origins=["https://yourfrontend.com"])
+CORS(app, origins=["http://127.0.0.1:5500/templates/dashboard.html"])
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
@@ -56,7 +63,7 @@ def get_health(sensor_readings, threshold=40.0):
         'sensors': sensor_readings,
     }
 
-# Simulated live sensor state (drifts slightly on each poll to mimic real OBD)
+# Simulated live sensor state
 _sensor_state = {
     'engine_temp_c': 88.0,
     'rpm_avg': 2100.0,
@@ -72,7 +79,6 @@ _sensor_state = {
 }
 
 def drift_sensors():
-    """Slightly drift sensor values each call to simulate live data."""
     _sensor_state['engine_temp_c']    = round(max(70, min(130, _sensor_state['engine_temp_c']    + random.uniform(-0.8, 0.8))), 1)
     _sensor_state['rpm_avg']          = round(max(800, min(4500, _sensor_state['rpm_avg']         + random.uniform(-40, 40))),   0)
     _sensor_state['battery_voltage']  = round(max(11.0, min(14.5, _sensor_state['battery_voltage'] + random.uniform(-0.02, 0.02))), 2)

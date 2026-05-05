@@ -3,463 +3,1090 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Car Health Monitor</title>
-<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+<title>CarHealth.ai</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --green:#1D9E75;--green-dark:#0F6E56;--green-light:#9FE1CB;
+  --bg:#0a0c0b;--bg2:#111510;--bg3:#161b14;
+  --card:#1a1f18;--card2:#1f2520;
+  --text:#e8f0e5;--text2:#8fa886;--text3:#5a705f;
+  --border:#2a352a;--border2:#354535;
+  --amber:#EF9F27;--red:#E24B4A;--blue:#378ADD;
+}
+body{font-family:'Exo 2',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+.screen{display:none;min-height:100vh;}
+.screen.active{display:flex;}
 
-  :root {
-    --bg:       #0d0f0e;
-    --bg2:      #141614;
-    --bg3:      #1a1d1a;
-    --border:   #252825;
-    --text:     #e8ebe8;
-    --muted:    #6b7068;
-    --accent:   #1D9E75;
-    --warn:     #BA7517;
-    --danger:   #E24B4A;
-    --good:     #1D9E75;
-  }
+/* WELCOME */
+#welcome{flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden;}
+.grid-bg{position:absolute;inset:0;background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);background-size:60px 60px;opacity:0.4;}
+.grid-bg::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 70% 50% at 50% 50%,transparent 40%,var(--bg) 100%);}
+.pulse-ring{position:absolute;border:2px solid var(--green);border-radius:50%;animation:pulse 2.5s ease-out infinite;}
+.pulse-ring:nth-child(2){width:300px;height:300px;top:50%;left:50%;transform:translate(-50%,-50%);animation-delay:0s;}
+.pulse-ring:nth-child(3){width:450px;height:450px;top:50%;left:50%;transform:translate(-50%,-50%);animation-delay:0.8s;}
+@keyframes pulse{0%{opacity:0.6;transform:translate(-50%,-50%) scale(0.95);}100%{opacity:0;transform:translate(-50%,-50%) scale(1.3);}}
+.welcome-title{font-family:'Orbitron',monospace;font-size:clamp(2rem,5vw,3.5rem);font-weight:900;letter-spacing:4px;text-align:center;margin-bottom:0.5rem;position:relative;z-index:1;}
+.welcome-title span{color:var(--green);}
+.welcome-sub{color:var(--text2);font-size:1rem;letter-spacing:2px;text-align:center;margin-bottom:3rem;position:relative;z-index:1;}
+.car-wrap{width:480px;max-width:90vw;position:relative;z-index:1;margin-bottom:2rem;}
+.welcome-btn{background:var(--green);color:#fff;border:none;padding:1rem 3rem;font-family:'Orbitron',monospace;font-size:1rem;font-weight:700;letter-spacing:3px;cursor:pointer;clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%);transition:all 0.2s;position:relative;z-index:1;}
+.welcome-btn:hover{background:var(--green-dark);transform:scale(1.04);}
+.welcome-btns{display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;position:relative;z-index:1;}
+.welcome-btn-outline{background:transparent;color:var(--green);border:1px solid var(--green);padding:1rem 3rem;font-family:'Orbitron',monospace;font-size:1rem;font-weight:700;letter-spacing:3px;cursor:pointer;clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%);transition:all 0.2s;}
+.welcome-btn-outline:hover{background:var(--green);color:#fff;}
 
-  body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: 'DM Mono', monospace;
-    min-height: 100vh;
-    padding: 0;
-    overflow-x: hidden;
-  }
+/* LOGIN */
+#login{flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden;}
+.login-card{background:var(--card);border:1px solid var(--border);padding:2.5rem;width:100%;max-width:420px;position:relative;z-index:1;}
+.login-card h2{font-family:'Orbitron',monospace;font-size:1.2rem;color:var(--green);letter-spacing:2px;margin-bottom:0.4rem;text-align:center;}
+.login-card p{color:var(--text2);font-size:0.82rem;text-align:center;margin-bottom:2rem;}
+.login-field{display:flex;flex-direction:column;gap:0.4rem;margin-bottom:1rem;}
+.login-field label{font-size:0.7rem;color:var(--text2);letter-spacing:1px;text-transform:uppercase;}
+.login-field input{background:var(--bg3);border:1px solid var(--border2);color:var(--text);padding:0.75rem 0.8rem;font-family:'Exo 2',sans-serif;font-size:0.95rem;outline:none;transition:border-color 0.2s;width:100%;}
+.login-field input:focus{border-color:var(--green);}
+.login-btn{width:100%;background:var(--green);color:#fff;border:none;padding:0.9rem;font-family:'Orbitron',monospace;font-size:0.85rem;font-weight:700;letter-spacing:3px;cursor:pointer;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);margin-top:0.5rem;transition:all 0.2s;}
+.login-btn:hover{background:var(--green-dark);}
+.login-err{color:var(--red);font-size:0.8rem;text-align:center;margin-top:0.5rem;display:none;}
+.login-err.show{display:block;}
+.login-footer{text-align:center;margin-top:1.2rem;font-size:0.75rem;color:var(--text3);}
+.login-footer a{color:var(--green);cursor:pointer;text-decoration:underline;}
 
-  /* ── Header ── */
-  header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 20px 32px;
-    border-bottom: 1px solid var(--border);
-    position: sticky;
-    top: 0;
-    background: var(--bg);
-    z-index: 10;
-  }
+/* REGISTER */
+#register{flex-direction:column;align-items:center;padding:2rem 1rem;}
+.reg-container{width:100%;max-width:680px;}
+.reg-header{text-align:center;margin-bottom:2rem;}
+.reg-header h2{font-family:'Orbitron',monospace;font-size:1.5rem;color:var(--green);letter-spacing:2px;margin-bottom:0.4rem;}
+.reg-header p{color:var(--text2);font-size:0.85rem;}
+.step-bar{display:flex;gap:8px;margin-bottom:0.5rem;}
+.step-bar .step{flex:1;height:3px;background:var(--border);transition:background 0.4s;}
+.step-bar .step.done{background:var(--green);}
+.step-label{font-size:0.7rem;color:var(--text3);letter-spacing:1px;margin-bottom:1.2rem;}
+.form-card{background:var(--card);border:1px solid var(--border);padding:1.5rem;margin-bottom:1rem;}
+.form-card h3{font-family:'Orbitron',monospace;font-size:0.8rem;color:var(--green);letter-spacing:2px;margin-bottom:1.2rem;padding-bottom:0.6rem;border-bottom:1px solid var(--border);}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+.form-group{display:flex;flex-direction:column;gap:0.4rem;}
+.form-group.full{grid-column:1/-1;}
+.form-group label{font-size:0.72rem;color:var(--text2);letter-spacing:1px;text-transform:uppercase;}
+.form-group input,.form-group select{background:var(--bg3);border:1px solid var(--border2);color:var(--text);padding:0.65rem 0.8rem;font-family:'Exo 2',sans-serif;font-size:0.9rem;outline:none;transition:border-color 0.2s;}
+.form-group input:focus,.form-group select:focus{border-color:var(--green);}
+.form-group select option{background:var(--bg3);}
+.reg-btn{width:100%;background:var(--green);color:#fff;border:none;padding:1rem;font-family:'Orbitron',monospace;font-size:0.9rem;font-weight:700;letter-spacing:3px;cursor:pointer;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);margin-top:0.5rem;transition:all 0.2s;}
+.reg-btn:hover{background:var(--green-dark);}
+.back-link{text-align:center;margin-top:0.8rem;font-size:0.75rem;color:var(--text3);cursor:pointer;}
+.back-link:hover{color:var(--text2);}
 
-  .logo {
-    font-family: 'Syne', sans-serif;
-    font-weight: 800;
-    font-size: 18px;
-    letter-spacing: -0.5px;
-    color: var(--text);
-  }
-  .logo span { color: var(--accent); }
+/* DASHBOARD */
+#dashboard{flex-direction:column;}
+.topbar{background:var(--card);border-bottom:1px solid var(--border);padding:0.8rem 1.5rem;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.logo-text{font-family:'Orbitron',monospace;font-size:1.1rem;font-weight:700;letter-spacing:2px;}
+.logo-text span{color:var(--green);}
+.topbar-right{display:flex;align-items:center;gap:1rem;}
+.conn-badge{display:flex;align-items:center;gap:6px;font-size:0.68rem;letter-spacing:1.5px;padding:4px 10px;border:1px solid var(--border2);}
+.conn-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.conn-badge.live .conn-dot{background:var(--green);animation:blink 1.5s ease-in-out infinite;}
+.conn-badge.live{color:var(--green);border-color:var(--green);}
+.conn-badge.sim .conn-dot{background:var(--amber);}
+.conn-badge.sim{color:var(--amber);border-color:var(--amber);}
+.conn-badge.err .conn-dot{background:var(--red);}
+.conn-badge.err{color:var(--red);border-color:var(--red);}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0.2;}}
+.user-chip{display:flex;align-items:center;gap:8px;font-size:0.85rem;color:var(--text2);}
+.avatar{width:30px;height:30px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center;font-family:'Orbitron',monospace;font-size:0.7rem;font-weight:700;color:#fff;}
+.logout-btn{font-size:0.65rem;color:var(--text3);cursor:pointer;letter-spacing:1px;padding:3px 8px;border:1px solid var(--border);background:none;}
+.logout-btn:hover{color:var(--red);border-color:var(--red);}
+.nav-tabs{display:flex;border-bottom:1px solid var(--border);overflow-x:auto;background:var(--bg2);flex-shrink:0;}
+.nav-tab{padding:0.9rem 1.4rem;font-family:'Orbitron',monospace;font-size:0.68rem;letter-spacing:2px;color:var(--text3);cursor:pointer;border-bottom:2px solid transparent;transition:all 0.2s;white-space:nowrap;border:none;background:none;}
+.nav-tab:hover{color:var(--text2);}
+.nav-tab.active{color:var(--green);border-bottom:2px solid var(--green);}
+.content{flex:1;padding:1.5rem;overflow-y:auto;}
+.tab-content{display:none;}
+.tab-content.active{display:block;}
 
-  .live-badge {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 11px;
-    color: var(--muted);
-    letter-spacing: 0.08em;
-  }
-  .pulse {
-    width: 7px; height: 7px;
-    border-radius: 50%;
-    background: var(--accent);
-    animation: pulse 1.8s ease-in-out infinite;
-  }
-  @keyframes pulse {
-    0%, 100% { opacity: 1; transform: scale(1); }
-    50%       { opacity: 0.4; transform: scale(0.7); }
-  }
+/* Sensor cards */
+.sensor-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;}
+.sensor-card{background:var(--card);border:1px solid var(--border);padding:1rem;transition:border-color 0.3s;}
+.sensor-card.warn{border-color:var(--amber);}
+.sensor-card.bad{border-color:var(--red);}
+.s-label{font-size:0.65rem;color:var(--text3);letter-spacing:1px;text-transform:uppercase;margin-bottom:0.4rem;}
+.s-val{font-family:'Orbitron',monospace;font-size:1.5rem;color:var(--text);transition:color 0.3s;}
+.s-val.warn{color:var(--amber);}
+.s-val.bad{color:var(--red);}
+.s-unit{font-size:0.7rem;color:var(--text3);margin-top:2px;}
 
-  /* ── Layout ── */
-  main {
-    max-width: 1100px;
-    margin: 0 auto;
-    padding: 32px 24px 60px;
-    display: grid;
-    grid-template-columns: 340px 1fr;
-    grid-template-rows: auto auto;
-    gap: 20px;
-  }
+/* Health score */
+.health-top{display:grid;grid-template-columns:260px 1fr;gap:1.5rem;margin-bottom:1.5rem;}
+.score-card{background:var(--card);border:1px solid var(--border);padding:2rem;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.score-num{font-family:'Orbitron',monospace;font-size:2.5rem;font-weight:900;color:var(--green);text-align:center;transition:color 0.3s;}
+.score-label{font-size:0.7rem;letter-spacing:2px;color:var(--green);border:1px solid var(--green);padding:4px 12px;margin-top:0.5rem;transition:color 0.3s,border-color 0.3s;}
+.recs{background:var(--card);border:1px solid var(--border);padding:1rem;}
+.recs h3{font-family:'Orbitron',monospace;font-size:0.75rem;color:var(--green);letter-spacing:2px;margin-bottom:0.8rem;}
+.rec-item{display:flex;align-items:center;gap:8px;padding:0.5rem 0;border-bottom:1px solid var(--border);font-size:0.85rem;color:var(--text2);}
+.rec-item:last-child{border:none;}
+.rec-dot{width:6px;height:6px;border-radius:50%;background:var(--green);flex-shrink:0;}
+.last-updated{font-size:0.7rem;color:var(--text3);letter-spacing:1px;margin-bottom:1rem;}
 
-  /* ── Cards ── */
-  .card {
-    background: var(--bg2);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 24px;
-  }
-  .card-label {
-    font-size: 10px;
-    letter-spacing: 0.12em;
-    color: var(--muted);
-    text-transform: uppercase;
-    margin-bottom: 16px;
-  }
+/* Car info */
+.info-hero{background:var(--card);border:1px solid var(--border);padding:1.5rem;display:flex;align-items:center;gap:2rem;margin-bottom:1.5rem;}
+.info-details h2{font-family:'Orbitron',monospace;font-size:1.3rem;margin-bottom:0.3rem;}
+.info-details .sub{color:var(--green);font-size:0.82rem;letter-spacing:2px;margin-bottom:1rem;}
+.info-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;}
+.info-stat{background:var(--bg3);border:1px solid var(--border);padding:0.8rem;}
+.info-stat .label{font-size:0.65rem;color:var(--text3);letter-spacing:1px;text-transform:uppercase;margin-bottom:0.3rem;}
+.info-stat .val{font-family:'Orbitron',monospace;font-size:0.95rem;color:var(--text);}
 
-  /* ── Gauge ── */
-  .gauge-card {
-    grid-row: span 2;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-  }
+/* Service shops */
+.service-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;gap:0.5rem;}
+.service-header h2{font-family:'Orbitron',monospace;font-size:1rem;letter-spacing:2px;}
+.loc-info{font-size:0.75rem;color:var(--text2);display:flex;align-items:center;gap:6px;}
+.loc-dot{width:6px;height:6px;border-radius:50%;background:var(--green);}
+.shop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem;}
+.shop-card{background:var(--card);border:1px solid var(--border);padding:1.2rem;cursor:pointer;transition:border-color 0.2s,transform 0.15s;position:relative;}
+.shop-card:hover{border-color:var(--green);transform:translateY(-2px);}
+.shop-name{font-family:'Orbitron',monospace;font-size:0.82rem;margin-bottom:0.25rem;padding-right:2rem;}
+.shop-dist{font-size:0.72rem;color:var(--green);margin-bottom:0.4rem;display:flex;align-items:center;gap:5px;}
+.shop-addr{font-size:0.72rem;color:var(--text3);margin-bottom:0.6rem;line-height:1.4;}
+.stars{color:var(--amber);font-size:0.85rem;}
+.rating-num{font-size:0.72rem;color:var(--text2);margin-left:4px;}
+.shop-services{margin-top:0.8rem;display:flex;flex-direction:column;gap:0.3rem;}
+.shop-svc-row{display:flex;justify-content:space-between;font-size:0.82rem;padding:0.3rem 0;border-bottom:1px solid var(--border);}
+.shop-svc-row:last-child{border:none;}
+.shop-price{color:var(--amber);font-family:'Orbitron',monospace;font-size:0.78rem;}
+.directions-btn{display:flex;align-items:center;gap:6px;margin-top:0.8rem;background:var(--green);color:#fff;border:none;padding:0.5rem 1rem;font-family:'Orbitron',monospace;font-size:0.65rem;letter-spacing:1.5px;cursor:pointer;clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%);transition:background 0.2s;text-decoration:none;}
+.directions-btn:hover{background:var(--green-dark);}
+.directions-btn svg{width:12px;height:12px;fill:#fff;}
+.shop-open{position:absolute;top:1rem;right:1rem;font-size:0.6rem;padding:2px 6px;border-radius:2px;letter-spacing:1px;}
+.shop-open.open{background:#1D9E7520;color:var(--green);border:1px solid var(--green);}
+.shop-open.closed{background:#E24B4A20;color:var(--red);border:1px solid var(--red);}
+.reviews-section{margin-top:0.8rem;padding-top:0.8rem;border-top:1px solid var(--border);}
+.reviews-toggle{font-size:0.7rem;color:var(--text3);cursor:pointer;letter-spacing:1px;background:none;border:none;padding:0;}
+.reviews-toggle:hover{color:var(--green);}
+.reviews-list{display:none;margin-top:0.6rem;}
+.reviews-list.show{display:block;}
+.review-item{background:var(--bg3);border:1px solid var(--border);padding:0.6rem;margin-bottom:0.5rem;font-size:0.78rem;}
+.review-author{font-size:0.68rem;color:var(--text3);margin-bottom:0.2rem;display:flex;justify-content:space-between;}
+.review-text{color:var(--text2);line-height:1.4;}
+.shop-loading{text-align:center;padding:3rem;color:var(--text3);font-size:0.85rem;letter-spacing:1px;}
+.loc-err{background:var(--card);border:1px solid var(--amber);padding:1.5rem;text-align:center;}
+.loc-err p{color:var(--amber);margin-bottom:1rem;font-size:0.9rem;}
+.loc-err button{background:var(--green);color:#fff;border:none;padding:0.7rem 1.5rem;font-family:'Orbitron',monospace;font-size:0.75rem;letter-spacing:2px;cursor:pointer;}
+.use-manual-btn{margin-top:0.5rem;background:transparent;color:var(--text3);border:1px solid var(--border);padding:0.6rem 1.2rem;font-family:'Orbitron',monospace;font-size:0.65rem;letter-spacing:2px;cursor:pointer;display:block;width:fit-content;margin:0.5rem auto 0;}
+.gmaps-badge{font-size:0.6rem;color:var(--text3);letter-spacing:0.5px;margin-top:0.5rem;text-align:right;}
+.gmaps-badge a{color:var(--blue);text-decoration:none;}
+.gmaps-badge a:hover{text-decoration:underline;}
 
-  .gauge-wrap {
-    position: relative;
-    width: 240px;
-    height: 140px;
-    margin: 8px auto 0;
-  }
+/* Custom sensor form */
+.custom-section{background:var(--card);border:1px solid var(--border);padding:1.5rem;margin-top:1.5rem;}
+.custom-section h3{font-family:'Orbitron',monospace;font-size:0.8rem;color:var(--green);letter-spacing:2px;margin-bottom:1.2rem;padding-bottom:0.6rem;border-bottom:1px solid var(--border);}
+.custom-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:1rem;}
+.custom-field{display:flex;flex-direction:column;gap:0.3rem;}
+.custom-field label{font-size:0.65rem;color:var(--text3);letter-spacing:1px;text-transform:uppercase;}
+.custom-field input{background:var(--bg3);border:1px solid var(--border2);color:var(--text);padding:0.5rem 0.7rem;font-family:'Exo 2',sans-serif;font-size:0.9rem;outline:none;transition:border-color 0.2s;}
+.custom-field input:focus{border-color:var(--green);}
+.custom-submit{background:var(--green);color:#fff;border:none;padding:0.8rem 2rem;font-family:'Orbitron',monospace;font-size:0.8rem;font-weight:700;letter-spacing:2px;cursor:pointer;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);transition:all 0.2s;}
+.custom-submit:hover{background:var(--green-dark);}
+.custom-submit:disabled{opacity:0.5;cursor:not-allowed;}
+.custom-result{background:var(--bg3);border:1px solid var(--border);padding:1rem;margin-top:1rem;display:none;}
+.custom-result.visible{display:block;}
+.error-msg{color:var(--red);font-size:0.82rem;margin-top:0.5rem;display:none;}
+.error-msg.visible{display:block;}
 
-  .gauge-svg { width: 100%; height: 100%; overflow: visible; }
+/* Loading spinner */
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid var(--border2);border-top:2px solid var(--green);border-radius:50%;animation:spin 0.8s linear infinite;vertical-align:middle;margin-right:6px;}
+@keyframes spin{to{transform:rotate(360deg);}}
 
-  .gauge-track {
-    fill: none;
-    stroke: var(--border);
-    stroke-width: 14;
-    stroke-linecap: round;
-  }
-  .gauge-fill {
-    fill: none;
-    stroke: var(--accent);
-    stroke-width: 14;
-    stroke-linecap: round;
-    stroke-dasharray: 251.2;
-    stroke-dashoffset: 251.2;
-    transition: stroke-dashoffset 1s cubic-bezier(0.4,0,0.2,1),
-                stroke 0.6s ease;
-  }
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--border2);}
 
-  .gauge-score {
-    font-family: 'Syne', sans-serif;
-    font-weight: 800;
-    font-size: 52px;
-    fill: var(--text);
-    text-anchor: middle;
-    dominant-baseline: central;
-    transition: fill 0.6s ease;
-  }
-  .gauge-unit {
-    font-family: 'DM Mono', monospace;
-    font-size: 13px;
-    fill: var(--muted);
-    text-anchor: middle;
-  }
-
-  .status-badge {
-    margin-top: 20px;
-    display: inline-block;
-    padding: 5px 16px;
-    border-radius: 100px;
-    font-family: 'Syne', sans-serif;
-    font-weight: 700;
-    font-size: 13px;
-    letter-spacing: 0.06em;
-    border: 1.5px solid currentColor;
-    transition: color 0.5s, border-color 0.5s;
-  }
-
-  .alert-box {
-    margin-top: 20px;
-    width: 100%;
-    padding: 12px 16px;
-    border-radius: 8px;
-    font-size: 12px;
-    line-height: 1.6;
-    border: 1px solid;
-    transition: all 0.4s ease;
-  }
-  .alert-box.ok     { background: #0f1f18; border-color: #1D9E75; color: #5DCAA5; }
-  .alert-box.warn   { background: #1f1608; border-color: #BA7517; color: #EF9F27; }
-  .alert-box.danger { background: #1f0d0d; border-color: #E24B4A; color: #F09595; }
-
-  .recs-list {
-    margin-top: 20px;
-    width: 100%;
-    list-style: none;
-  }
-  .recs-list li {
-    font-size: 12px;
-    color: var(--muted);
-    padding: 8px 0;
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    gap: 8px;
-    align-items: flex-start;
-    line-height: 1.5;
-    transition: color 0.4s;
-  }
-  .recs-list li:last-child { border-bottom: none; }
-  .recs-list li::before { content: "→"; color: var(--accent); flex-shrink: 0; }
-
-  /* ── Sensor grid ── */
-  .sensors-card { grid-column: 2; }
-
-  .sensor-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 12px;
-  }
-
-  .sensor-item {
-    background: var(--bg3);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 14px 16px;
-    transition: border-color 0.3s;
-  }
-  .sensor-item.flagged { border-color: var(--danger); }
-
-  .sensor-name {
-    font-size: 10px;
-    color: var(--muted);
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    margin-bottom: 6px;
-  }
-  .sensor-value {
-    font-family: 'Syne', sans-serif;
-    font-weight: 700;
-    font-size: 22px;
-    color: var(--text);
-    transition: color 0.4s;
-  }
-  .sensor-value.flagged { color: var(--danger); }
-  .sensor-unit {
-    font-size: 11px;
-    color: var(--muted);
-    margin-top: 2px;
-  }
-
-  /* ── History chart ── */
-  .history-card { grid-column: 2; }
-
-  .chart-area {
-    width: 100%;
-    height: 100px;
-    position: relative;
-  }
-  .chart-svg { width: 100%; height: 100%; }
-  .chart-line {
-    fill: none;
-    stroke: var(--accent);
-    stroke-width: 2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    transition: stroke 0.4s;
-  }
-  .chart-area-fill {
-    opacity: 0.08;
-    transition: fill 0.4s;
-  }
-  .threshold-line {
-    stroke: var(--border);
-    stroke-width: 1;
-    stroke-dasharray: 4 4;
-  }
-
-  .last-update {
-    font-size: 11px;
-    color: var(--muted);
-    text-align: right;
-    margin-top: 12px;
-  }
-
-  /* ── Responsive ── */
-  @media (max-width: 760px) {
-    main { grid-template-columns: 1fr; }
-    .gauge-card { grid-row: span 1; }
-    .sensors-card, .history-card { grid-column: 1; }
-    .sensor-grid { grid-template-columns: repeat(2, 1fr); }
-  }
+@media(max-width:640px){
+  .form-grid,.sensor-grid,.custom-grid,.info-grid{grid-template-columns:1fr 1fr;}
+  .health-top{grid-template-columns:1fr;}
+  .info-hero{flex-direction:column;}
+}
+@media(max-width:400px){
+  .sensor-grid,.custom-grid,.info-grid{grid-template-columns:1fr;}
+}
 </style>
 </head>
 <body>
 
-<header>
-  <div class="logo">Car<span>Health</span>.ai</div>
-  <div class="live-badge">
-    <div class="pulse"></div>
-    LIVE · UPDATES EVERY 3s
+<!-- ══ WELCOME ══════════════════════════════════════════════ -->
+<div id="welcome" class="screen active">
+  <div class="grid-bg"></div>
+  <div class="pulse-ring"></div>
+  <div class="pulse-ring"></div>
+  <div class="car-wrap">
+    <svg viewBox="0 0 480 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="0" y="135" width="480" height="25" fill="#111510"/>
+      <line x1="0" y1="147" x2="480" y2="147" stroke="#2a352a" stroke-width="1" stroke-dasharray="40 20"/>
+      <path d="M60 110 L80 70 L140 52 L200 48 L300 48 L360 68 L420 110 Z" fill="#1a2618" stroke="#1D9E75" stroke-width="1.5"/>
+      <path d="M130 68 L155 45 L210 38 L290 38 L330 48 L360 68 Z" fill="#0f1a0f" stroke="#1D9E75" stroke-width="1"/>
+      <path d="M148 66 L165 48 L208 42 L208 66 Z" fill="#0a1a14" stroke="#1D9E75" stroke-width="0.8" opacity="0.8"/>
+      <path d="M215 42 L215 66 L285 66 L285 42 Z" fill="#0a1a14" stroke="#1D9E75" stroke-width="0.8" opacity="0.8"/>
+      <path d="M292 42 L325 50 L325 66 L292 66 Z" fill="#0a1a14" stroke="#1D9E75" stroke-width="0.8" opacity="0.8"/>
+      <circle cx="140" cy="118" r="22" fill="#0a0c0b" stroke="#1D9E75" stroke-width="2"/>
+      <circle cx="140" cy="118" r="12" fill="#111510" stroke="#2a352a" stroke-width="1.5"/>
+      <circle cx="340" cy="118" r="22" fill="#0a0c0b" stroke="#1D9E75" stroke-width="2"/>
+      <circle cx="340" cy="118" r="12" fill="#111510" stroke="#2a352a" stroke-width="1.5"/>
+      <path d="M62 100 L75 88 L90 88 L90 105 L62 105 Z" fill="#1D9E75" opacity="0.6"/>
+      <rect x="415" y="88" width="15" height="18" rx="2" fill="#1D9E75" opacity="0.4"/>
+      <ellipse cx="240" cy="140" rx="180" ry="6" fill="#1D9E75" opacity="0.08"/>
+    </svg>
   </div>
-</header>
-
-<main>
-
-  <!-- Gauge card -->
-  <div class="card gauge-card">
-    <div class="card-label">Overall Health Score</div>
-
-    <div class="gauge-wrap">
-      <svg class="gauge-svg" viewBox="0 0 240 140">
-        <!-- Half-circle arc: cx=120 cy=130 r=80, start=180° end=0° -->
-        <path class="gauge-track"
-          d="M 40 130 A 80 80 0 0 1 200 130"/>
-        <path class="gauge-fill" id="gauge-fill"
-          d="M 40 130 A 80 80 0 0 1 200 130"/>
-        <text class="gauge-score" id="gauge-score" x="120" y="112">--</text>
-        <text class="gauge-unit" x="120" y="132">HEALTH %</text>
-      </svg>
-    </div>
-
-    <div class="status-badge" id="status-badge" style="color: var(--muted); border-color: var(--muted)">
-      Loading...
-    </div>
-
-    <div class="alert-box ok" id="alert-box">
-      Fetching sensor data...
-    </div>
-
-    <ul class="recs-list" id="recs-list"></ul>
+  <div class="welcome-title" style="position:relative;z-index:1;">Car<span>Health</span>.ai</div>
+  <div class="welcome-sub">ML-POWERED VEHICLE DIAGNOSTICS</div>
+  <div class="welcome-btns">
+    <button class="welcome-btn" onclick="showScreen('register')">NEW ACCOUNT</button>
+    <button class="welcome-btn-outline" onclick="showScreen('login')">SIGN IN</button>
   </div>
+  <div style="position:absolute;bottom:2rem;font-size:0.68rem;color:var(--text3);letter-spacing:2px;z-index:1;">REAL-TIME · PREDICTIVE · INTELLIGENT</div>
+</div>
 
-  <!-- Sensor readings card -->
-  <div class="card sensors-card">
-    <div class="card-label">Live Sensor Readings</div>
-    <div class="sensor-grid" id="sensor-grid">
-      <!-- Injected by JS -->
+<!-- ══ LOGIN ══════════════════════════════════════════════════ -->
+<div id="login" class="screen" style="justify-content:center;align-items:center;flex-direction:column;position:relative;overflow:hidden;">
+  <div class="grid-bg" style="position:absolute;inset:0;"></div>
+  <div class="login-card">
+    <h2>WELCOME BACK</h2>
+    <p>Sign in to your CarHealth.ai account</p>
+    <div class="login-field">
+      <label>Email Address</label>
+      <input type="email" id="li-email" placeholder="you@email.com" onkeydown="if(event.key==='Enter')doLogin()"/>
+    </div>
+    <div class="login-field">
+      <label>Password</label>
+      <input type="password" id="li-pass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()"/>
+    </div>
+    <button class="login-btn" onclick="doLogin()">ENTER DASHBOARD</button>
+    <div class="login-err" id="loginErr">Invalid email or password.</div>
+    <div class="login-footer">No account? <a onclick="showScreen('register')">Register here</a> &nbsp;·&nbsp; <a onclick="showScreen('welcome')">← Back</a></div>
+  </div>
+</div>
+
+<!-- ══ REGISTER ══════════════════════════════════════════════ -->
+<div id="register" class="screen">
+  <div class="reg-container">
+    <div class="reg-header">
+      <h2>SETUP YOUR PROFILE</h2>
+      <p>Tell us about you and your car to get started</p>
+    </div>
+    <div class="step-bar">
+      <div class="step done" id="sb1"></div>
+      <div class="step" id="sb2"></div>
+    </div>
+
+    <div id="regStep1">
+      <div class="step-label">STEP 1 OF 2 — PERSONAL DETAILS</div>
+      <div class="form-card">
+        <h3>PERSONAL INFORMATION</h3>
+        <div class="form-grid">
+          <div class="form-group"><label>First Name</label><input type="text" id="fname" placeholder="Abhyudai"/></div>
+          <div class="form-group"><label>Last Name</label><input type="text" id="lname" placeholder="Singh"/></div>
+          <div class="form-group"><label>Email Address</label><input type="email" id="email" placeholder="you@email.com"/></div>
+          <div class="form-group"><label>Password</label><input type="password" id="pass" placeholder="Create a password"/></div>
+          <div class="form-group"><label>Phone Number</label><input type="tel" id="phone" placeholder="+91 XXXXX XXXXX"/></div>
+          <div class="form-group full"><label>City / Location</label><input type="text" id="city" placeholder="Bangalore, Karnataka"/></div>
+        </div>
+      </div>
+      <button class="reg-btn" onclick="goStep2()">NEXT → CAR DETAILS</button>
+      <div class="back-link" onclick="showScreen('welcome')">← Back to home</div>
+    </div>
+
+    <div id="regStep2" style="display:none;">
+      <div class="step-label">STEP 2 OF 2 — VEHICLE DETAILS</div>
+      <div class="form-card">
+        <h3>VEHICLE INFORMATION</h3>
+        <div class="form-grid">
+          <div class="form-group"><label>Car Brand</label>
+            <select id="carBrand">
+              <option value="">Select Brand</option>
+              <option>Maruti Suzuki</option><option>Hyundai</option><option>Tata</option>
+              <option>Honda</option><option>Toyota</option><option>Mahindra</option>
+              <option>Kia</option><option>MG</option><option>BMW</option>
+              <option>Audi</option><option>Mercedes</option><option>Other</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Model Name</label><input type="text" id="carModel" placeholder="e.g. Swift, Creta, Nexon"/></div>
+          <div class="form-group"><label>Year</label><input type="number" id="carYear" placeholder="2021" min="1990" max="2026"/></div>
+          <div class="form-group"><label>Fuel Type</label>
+            <select id="fuelType">
+              <option value="">Select</option>
+              <option>Petrol</option><option>Diesel</option><option>CNG</option><option>Electric</option><option>Hybrid</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Registration No.</label><input type="text" id="regNo" placeholder="KA 01 AB 1234"/></div>
+          <div class="form-group"><label>Current KM</label><input type="number" id="currKm" placeholder="45000"/></div>
+          <div class="form-group full"><label>Notification Preference</label>
+            <select id="notifPref">
+              <option>Email + SMS</option><option>Email Only</option><option>SMS Only</option><option>None</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <button class="reg-btn" onclick="finishReg()">LAUNCH DASHBOARD</button>
+      <div class="back-link" onclick="goStep1()">← Back to personal details</div>
     </div>
   </div>
+</div>
 
-  <!-- History card -->
-  <div class="card history-card">
-    <div class="card-label">Health Score — Last 30 readings</div>
-    <div class="chart-area">
-      <svg class="chart-svg" id="history-svg" viewBox="0 0 600 100" preserveAspectRatio="none">
-        <!-- Threshold line at 40% -->
-        <line class="threshold-line" x1="0" y1="60" x2="600" y2="60"/>
-        <path class="chart-area-fill" id="chart-fill" fill="var(--accent)" d=""/>
-        <path class="chart-line" id="chart-line" d=""/>
-      </svg>
+<!-- ══ DASHBOARD ═════════════════════════════════════════════ -->
+<div id="dashboard" class="screen">
+  <div class="topbar">
+    <div class="logo-text">Car<span>Health</span>.ai</div>
+    <div class="topbar-right">
+      <div class="conn-badge live" id="connBadge">
+        <div class="conn-dot"></div>
+        <span id="connLabel">LIVE</span>
+      </div>
+      <div class="user-chip">
+        <div class="avatar" id="avatarInitials">AB</div>
+        <span id="topbarName">User</span>
+      </div>
+      <button class="logout-btn" onclick="doLogout()">LOGOUT</button>
     </div>
-    <div class="last-update" id="last-update">—</div>
   </div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="switchTab('carinfo',this)">CAR INFO</button>
+    <button class="nav-tab" onclick="switchTab('carhealth',this)">CAR HEALTH</button>
+    <button class="nav-tab" onclick="switchTab('service',this)">SERVICE CENTRES</button>
+    <button class="nav-tab" onclick="switchTab('live',this)">LIVE SENSORS</button>
+    <button class="nav-tab" onclick="switchTab('custom',this)">CUSTOM CHECK</button>
+  </div>
+  <div class="content">
 
-</main>
+    <!-- CAR INFO -->
+    <div class="tab-content active" id="tab-carinfo">
+      <div class="info-hero">
+        <svg style="width:240px;flex-shrink:0;" viewBox="0 0 260 100" fill="none">
+          <path d="M30 72 L44 44 L80 32 L130 30 L180 32 L210 48 L230 72 Z" fill="#1a2618" stroke="#1D9E75" stroke-width="1.5"/>
+          <path d="M72 44 L88 28 L130 24 L170 28 L188 44 Z" fill="#0f1a0f" stroke="#1D9E75" stroke-width="1"/>
+          <path d="M84 43 L95 28 L128 24 L128 43 Z" fill="#0a1a14" stroke="#1D9E75" stroke-width="0.8" opacity="0.8"/>
+          <path d="M133 24 L133 43 L175 43 L170 30 Z" fill="#0a1a14" stroke="#1D9E75" stroke-width="0.8" opacity="0.8"/>
+          <circle cx="78" cy="78" r="14" fill="#0a0c0b" stroke="#1D9E75" stroke-width="2"/>
+          <circle cx="78" cy="78" r="7" fill="#111510" stroke="#2a352a" stroke-width="1.5"/>
+          <circle cx="185" cy="78" r="14" fill="#0a0c0b" stroke="#1D9E75" stroke-width="2"/>
+          <circle cx="185" cy="78" r="7" fill="#111510" stroke="#2a352a" stroke-width="1.5"/>
+          <path d="M31 66 L44 56 L52 56 L52 68 L31 68 Z" fill="#1D9E75" opacity="0.7"/>
+          <rect x="228" y="56" width="10" height="13" rx="1" fill="#1D9E75" opacity="0.5"/>
+          <ellipse cx="130" cy="88" rx="100" ry="4" fill="#1D9E75" opacity="0.07"/>
+        </svg>
+        <div class="info-details">
+          <h2 id="infoTitle">Your Vehicle</h2>
+          <div class="sub" id="infoSub">— · —</div>
+          <div class="info-grid">
+            <div class="info-stat"><div class="label">Reg. No.</div><div class="val" id="iReg">—</div></div>
+            <div class="info-stat"><div class="label">Fuel</div><div class="val" id="iFuel">—</div></div>
+            <div class="info-stat"><div class="label">Year</div><div class="val" id="iYear">—</div></div>
+            <div class="info-stat"><div class="label">Current KM</div><div class="val" id="iKm">—</div></div>
+            <div class="info-stat"><div class="label">Owner</div><div class="val" id="iOwner">—</div></div>
+            <div class="info-stat"><div class="label">Alerts Via</div><div class="val" id="iNotif" style="font-size:0.75rem;">—</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CAR HEALTH -->
+    <div class="tab-content" id="tab-carhealth">
+      <div class="last-updated">Last updated: <span id="lastUpdated">—</span></div>
+      <div class="health-top">
+        <div class="score-card">
+          <svg width="160" height="90" viewBox="0 0 160 90">
+            <path d="M15 85 A65 65 0 0 1 145 85" fill="none" stroke="#1a2618" stroke-width="10" stroke-linecap="round"/>
+            <path id="arcPath" d="M15 85 A65 65 0 0 1 145 85" fill="none" stroke="#1D9E75" stroke-width="10" stroke-linecap="round" stroke-dasharray="204" stroke-dashoffset="20"/>
+          </svg>
+          <div class="score-num" id="hScore">—</div>
+          <div class="score-label" id="hStatus">LOADING</div>
+        </div>
+        <div class="sensor-grid" id="healthSensorGrid">
+          <div class="sensor-card" id="hc-temp"><div class="s-label">Engine Temp</div><div class="s-val" id="hv-temp">—</div><div class="s-unit">°C</div></div>
+          <div class="sensor-card" id="hc-rpm"><div class="s-label">RPM Avg</div><div class="s-val" id="hv-rpm">—</div><div class="s-unit">rpm</div></div>
+          <div class="sensor-card" id="hc-oilp"><div class="s-label">Oil Pressure</div><div class="s-val" id="hv-oilp">—</div><div class="s-unit">PSI</div></div>
+          <div class="sensor-card" id="hc-oill"><div class="s-label">Oil Life</div><div class="s-val" id="hv-oill">—</div><div class="s-unit">%</div></div>
+          <div class="sensor-card" id="hc-fault"><div class="s-label">Fault Codes</div><div class="s-val" id="hv-fault">—</div><div class="s-unit">active</div></div>
+          <div class="sensor-card" id="hc-bat"><div class="s-label">Battery</div><div class="s-val" id="hv-bat">—</div><div class="s-unit">V</div></div>
+        </div>
+      </div>
+      <div class="recs"><h3>RECOMMENDATIONS</h3><div id="recsList"><div class="rec-item"><span class="spinner"></span> Fetching data...</div></div></div>
+    </div>
+
+    <!-- SERVICE CENTRES -->
+    <div class="tab-content" id="tab-service">
+      <div class="service-header">
+        <h2>NEARBY SERVICE CENTRES</h2>
+        <div class="loc-info">
+          <div class="loc-dot"></div>
+          <span id="svcCity">Detecting location...</span>
+        </div>
+      </div>
+      <div id="shopGrid"><div class="shop-loading"><span class="spinner"></span> Finding nearby service centres...</div></div>
+      <div class="gmaps-badge">Powered by <a href="https://maps.google.com" target="_blank">Google Maps</a></div>
+    </div>
+
+    <!-- LIVE SENSORS -->
+    <div class="tab-content" id="tab-live">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:1.5rem;">
+        <span style="font-family:Orbitron,monospace;font-size:1rem;letter-spacing:2px;">LIVE SENSORS</span>
+        <div class="conn-badge live" id="liveBadge"><div class="conn-dot"></div><span id="liveLabel">UPDATES EVERY 3s</span></div>
+      </div>
+      <div class="sensor-grid" style="grid-template-columns:repeat(3,1fr);">
+        <div class="sensor-card"><div class="s-label">Engine Temp</div><div class="s-val" id="lv-temp">—</div><div class="s-unit">°C</div></div>
+        <div class="sensor-card"><div class="s-label">RPM Avg</div><div class="s-val" id="lv-rpm">—</div><div class="s-unit">rpm</div></div>
+        <div class="sensor-card"><div class="s-label">Oil Pressure</div><div class="s-val" id="lv-oilp">—</div><div class="s-unit">PSI</div></div>
+        <div class="sensor-card"><div class="s-label">Oil Life</div><div class="s-val" id="lv-oill">—</div><div class="s-unit">%</div></div>
+        <div class="sensor-card"><div class="s-label">Fault Codes</div><div class="s-val" id="lv-fault">—</div><div class="s-unit">active</div></div>
+        <div class="sensor-card"><div class="s-label">Battery</div><div class="s-val" id="lv-bat">—</div><div class="s-unit">V</div></div>
+        <div class="sensor-card"><div class="s-label">Total KM</div><div class="s-val" id="lv-km">—</div><div class="s-unit">km</div></div>
+        <div class="sensor-card"><div class="s-label">Since Service</div><div class="s-val" id="lv-serv">—</div><div class="s-unit">km</div></div>
+        <div class="sensor-card"><div class="s-label">Daily KM</div><div class="s-val" id="lv-daily">—</div><div class="s-unit">km</div></div>
+        <div class="sensor-card"><div class="s-label">Hard Brakes</div><div class="s-val" id="lv-brake">—</div><div class="s-unit">/day</div></div>
+        <div class="sensor-card"><div class="s-label">Fuel Eff.</div><div class="s-val" id="lv-fuel">—</div><div class="s-unit">km/L</div></div>
+        <div class="sensor-card"><div class="s-label">Health Score</div><div class="s-val" id="lv-score" style="color:var(--green);">—</div><div class="s-unit" id="lv-status">—</div></div>
+      </div>
+    </div>
+
+    <!-- CUSTOM CHECK -->
+    <div class="tab-content" id="tab-custom">
+      <div class="custom-section">
+        <h3>CUSTOM SENSOR CHECK — POST TO /api/health/custom</h3>
+        <div class="custom-grid">
+          <div class="custom-field"><label>Engine Temp (°C)</label><input type="number" id="cf-temp" value="88" step="0.1"/></div>
+          <div class="custom-field"><label>RPM Avg</label><input type="number" id="cf-rpm" value="2100"/></div>
+          <div class="custom-field"><label>Oil Pressure (PSI)</label><input type="number" id="cf-oilp" value="36" step="0.1"/></div>
+          <div class="custom-field"><label>Oil Life (%)</label><input type="number" id="cf-oill" value="72" step="0.1"/></div>
+          <div class="custom-field"><label>Fault Code Count</label><input type="number" id="cf-fault" value="0"/></div>
+          <div class="custom-field"><label>Battery Voltage (V)</label><input type="number" id="cf-bat" value="12.72" step="0.01"/></div>
+          <div class="custom-field"><label>Total KM</label><input type="number" id="cf-km" value="45000"/></div>
+          <div class="custom-field"><label>KM Since Service</label><input type="number" id="cf-serv" value="3200"/></div>
+          <div class="custom-field"><label>Daily KM</label><input type="number" id="cf-daily" value="38"/></div>
+          <div class="custom-field"><label>Hard Brakes/Day</label><input type="number" id="cf-brake" value="1"/></div>
+          <div class="custom-field"><label>Fuel Eff. (km/L)</label><input type="number" id="cf-fuel" value="12.5" step="0.1"/></div>
+        </div>
+        <button class="custom-submit" id="customBtn" onclick="runCustomCheck()">RUN ML CHECK</button>
+        <div class="error-msg" id="customErr"></div>
+        <div class="custom-result" id="customResult">
+          <div style="display:flex;align-items:center;gap:2rem;flex-wrap:wrap;">
+            <div><div class="s-label">Health Score</div><div class="s-val" id="cr-score" style="font-size:2.5rem;">—</div></div>
+            <div><div class="s-label">Status</div><div class="s-val" id="cr-status">—</div></div>
+            <div><div class="s-label">Alert</div><div class="s-val" id="cr-alert">—</div></div>
+          </div>
+          <div style="margin-top:1rem;" id="cr-recs"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
 
 <script>
-const HISTORY_MAX = 30;
-let history = [];
+// ═══════════════════════════════════════════════════════════════
+// CONFIG
+// ═══════════════════════════════════════════════════════════════
+const API_BASE = "http://localhost:5000";
 
-const SENSOR_META = {
-  engine_temp_c:        { label: 'Engine Temp',   unit: '°C',  warn: v => v > 105 },
-  rpm_avg:              { label: 'RPM Avg',        unit: 'rpm', warn: v => v > 3800 },
-  oil_pressure_psi:     { label: 'Oil Pressure',   unit: 'PSI', warn: v => v < 20 },
-  oil_life_pct:         { label: 'Oil Life',        unit: '%',   warn: v => v < 15 },
-  fault_code_count:     { label: 'Fault Codes',    unit: '',    warn: v => v > 0 },
-  battery_voltage:      { label: 'Battery',        unit: 'V',   warn: v => v < 12.2 },
-  total_km:             { label: 'Total KM',       unit: 'km',  warn: () => false },
-  km_since_service:     { label: 'Since Service',  unit: 'km',  warn: v => v > 10000 },
-  daily_km:             { label: 'Daily KM',       unit: 'km',  warn: () => false },
-  hard_brakes_per_day:  { label: 'Hard Brakes',    unit: '/day',warn: v => v > 4 },
-  fuel_efficiency_kml:  { label: 'Fuel Eff.',      unit: 'km/L',warn: v => v < 8 },
+// ⚠️ Replace with your real Google Maps API key.
+// Enable: Maps JavaScript API, Places API, Geocoding API
+// Restrict key to your domain in production.
+const GMAPS_KEY = "YOUR_GOOGLE_MAPS_API_KEY";
+
+// ═══════════════════════════════════════════════════════════════
+// USER DATABASE (localStorage)
+// ═══════════════════════════════════════════════════════════════
+const DB_KEY = 'carhealth_users_v1';
+
+function getDB(){
+  try { return JSON.parse(localStorage.getItem(DB_KEY)||'{}'); }
+  catch(e){ return {}; }
+}
+function saveDB(db){ localStorage.setItem(DB_KEY, JSON.stringify(db)); }
+
+function registerUser(data){
+  const db = getDB();
+  const key = data.email.toLowerCase().trim();
+  if(db[key]) return {ok:false, msg:'Email already registered. Please sign in.'};
+  db[key] = data;
+  saveDB(db);
+  localStorage.setItem('carhealth_session', key);
+  return {ok:true};
+}
+
+function loginUser(email, pass){
+  const db = getDB();
+  const key = email.toLowerCase().trim();
+  const user = db[key];
+  if(!user) return {ok:false};
+  if(user.pass !== pass) return {ok:false};
+  localStorage.setItem('carhealth_session', key);
+  return {ok:true, user};
+}
+
+function getSession(){
+  const key = localStorage.getItem('carhealth_session');
+  if(!key) return null;
+  const db = getDB();
+  return db[key] || null;
+}
+
+function clearSession(){ localStorage.removeItem('carhealth_session'); }
+
+// ═══════════════════════════════════════════════════════════════
+// APP STATE
+// ═══════════════════════════════════════════════════════════════
+let userData = {};
+let liveInterval = null;
+let userLatLng = null;
+let shopsLoaded = false;
+
+let simState = {
+  engine_temp_c:88.0,rpm_avg:2100,oil_pressure_psi:36.0,
+  oil_life_pct:72.0,fault_code_count:0,battery_voltage:12.72,
+  total_km:45000,km_since_service:3200,daily_km:38,
+  hard_brakes_per_day:1,fuel_efficiency_kml:12.5,
 };
 
-function scoreToOffset(score) {
-  // Arc length of the half-circle path = π * r = π * 80 ≈ 251.2
-  const arc = 251.2;
-  return arc - (score / 100) * arc;
+// ═══════════════════════════════════════════════════════════════
+// SCREEN ROUTING
+// ═══════════════════════════════════════════════════════════════
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
 }
 
-function updateGauge(score, color) {
-  const fill = document.getElementById('gauge-fill');
-  const scoreEl = document.getElementById('gauge-score');
-  fill.style.strokeDashoffset = scoreToOffset(score);
-  fill.style.stroke = color;
-  scoreEl.textContent = score;
-  scoreEl.style.fill = color;
+// Auto-login if session exists
+window.addEventListener('load', ()=>{
+  const user = getSession();
+  if(user){
+    userData = user;
+    populateDashboard();
+    showScreen('dashboard');
+    startLivePolling();
+    loadNearbyShops();
+  }
+});
+
+// ═══════════════════════════════════════════════════════════════
+// LOGIN
+// ═══════════════════════════════════════════════════════════════
+function doLogin(){
+  const email = document.getElementById('li-email').value.trim();
+  const pass  = document.getElementById('li-pass').value;
+  const err   = document.getElementById('loginErr');
+  err.className='login-err';
+  const result = loginUser(email, pass);
+  if(!result.ok){ err.className='login-err show'; return; }
+  userData = result.user;
+  populateDashboard();
+  showScreen('dashboard');
+  startLivePolling();
+  loadNearbyShops();
 }
 
-function updateStatus(status, color, alert) {
-  const badge = document.getElementById('status-badge');
-  const box = document.getElementById('alert-box');
-  badge.textContent = status.toUpperCase();
-  badge.style.color = color;
-  badge.style.borderColor = color;
+function doLogout(){
+  clearSession();
+  if(liveInterval) clearInterval(liveInterval);
+  liveInterval=null; shopsLoaded=false; userLatLng=null;
+  showScreen('welcome');
+}
 
-  if (alert) {
-    box.className = 'alert-box danger';
-    box.textContent = '⚠  Alert — health below threshold. Owner notification triggered.';
-  } else if (status === 'Poor') {
-    box.className = 'alert-box warn';
-    box.textContent = '↯  Warning — health degrading. Monitor closely.';
-  } else {
-    box.className = 'alert-box ok';
-    box.textContent = '✓  All systems operating within normal parameters.';
+// ═══════════════════════════════════════════════════════════════
+// REGISTRATION
+// ═══════════════════════════════════════════════════════════════
+function goStep2(){
+  const fname = document.getElementById('fname').value.trim();
+  const email = document.getElementById('email').value.trim();
+  const pass  = document.getElementById('pass').value;
+  const phone = document.getElementById('phone').value.trim();
+  if(!fname||!email||!pass||!phone){
+    alert('Please fill in name, email, password, and phone.'); return;
+  }
+  if(pass.length<6){ alert('Password must be at least 6 characters.'); return; }
+  document.getElementById('regStep1').style.display='none';
+  document.getElementById('regStep2').style.display='block';
+  document.getElementById('sb2').classList.add('done');
+}
+function goStep1(){
+  document.getElementById('regStep2').style.display='none';
+  document.getElementById('regStep1').style.display='block';
+}
+function finishReg(){
+  const brand=document.getElementById('carBrand').value;
+  const model=document.getElementById('carModel').value.trim();
+  if(!brand||!model){alert('Please select brand and enter model.'); return;}
+  const newUser={
+    fname:document.getElementById('fname').value.trim(),
+    lname:document.getElementById('lname').value.trim(),
+    email:document.getElementById('email').value.trim(),
+    pass:document.getElementById('pass').value,
+    phone:document.getElementById('phone').value.trim(),
+    city:document.getElementById('city').value.trim()||'Your City',
+    brand,model,
+    year:document.getElementById('carYear').value||'—',
+    fuel:document.getElementById('fuelType').value||'—',
+    regNo:document.getElementById('regNo').value.trim()||'—',
+    km:document.getElementById('currKm').value||'45000',
+    notif:document.getElementById('notifPref').value,
+  };
+  const result = registerUser(newUser);
+  if(!result.ok){ alert(result.msg); return; }
+  userData = newUser;
+  populateDashboard();
+  showScreen('dashboard');
+  startLivePolling();
+  loadNearbyShops();
+}
+
+// ═══════════════════════════════════════════════════════════════
+// DASHBOARD POPULATION
+// ═══════════════════════════════════════════════════════════════
+function populateDashboard(){
+  const init=((userData.fname[0]||'')+(userData.lname[0]||'')).toUpperCase();
+  document.getElementById('avatarInitials').textContent=init||'U';
+  document.getElementById('topbarName').textContent=userData.fname;
+  document.getElementById('infoTitle').textContent=userData.brand+' '+userData.model;
+  document.getElementById('infoSub').textContent=userData.year+' · '+userData.fuel;
+  document.getElementById('iReg').textContent=userData.regNo;
+  document.getElementById('iFuel').textContent=userData.fuel;
+  document.getElementById('iYear').textContent=userData.year;
+  document.getElementById('iKm').textContent=parseInt(userData.km).toLocaleString()+' km';
+  document.getElementById('iOwner').textContent=userData.fname+' '+userData.lname;
+  document.getElementById('iNotif').textContent=userData.notif;
+}
+
+function switchTab(id,btn){
+  document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  btn.classList.add('active');
+  if(id==='service'&&!shopsLoaded) loadNearbyShops();
+}
+
+// ═══════════════════════════════════════════════════════════════
+// CONNECTION STATUS
+// ═══════════════════════════════════════════════════════════════
+function setConnStatus(state){
+  const badge=document.getElementById('connBadge');
+  const label=document.getElementById('connLabel');
+  const liveBadge=document.getElementById('liveBadge');
+  const liveLabel=document.getElementById('liveLabel');
+  badge.className='conn-badge '+state;
+  liveBadge.className='conn-badge '+state;
+  if(state==='live'){label.textContent='LIVE · FLASK';liveLabel.textContent='LIVE FROM FLASK API';}
+  else if(state==='sim'){label.textContent='SIMULATED';liveLabel.textContent='SIMULATED (Flask offline)';}
+  else{label.textContent='ERROR';liveLabel.textContent='CONNECTION ERROR';}
+}
+
+// ═══════════════════════════════════════════════════════════════
+// HEALTH API
+// ═══════════════════════════════════════════════════════════════
+async function fetchLiveHealth(){
+  try {
+    const res=await fetch(`${API_BASE}/api/health`,{method:'GET',headers:{'Content-Type':'application/json'}});
+    if(!res.ok) throw new Error('HTTP '+res.status);
+    const data=await res.json();
+    setConnStatus('live');
+    return {ok:true,data};
+  } catch(e){
+    setConnStatus('sim');
+    return {ok:false,data:getSimulatedHealth()};
   }
 }
 
-function updateRecs(recs) {
-  const list = document.getElementById('recs-list');
-  list.innerHTML = recs.map(r => `<li>${r}</li>`).join('');
+async function fetchCustomHealth(payload){
+  try {
+    const res=await fetch(`${API_BASE}/api/health/custom`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    if(!res.ok) throw new Error('HTTP '+res.status);
+    return {ok:true,data:await res.json()};
+  } catch(e){ return {ok:false,error:e.message}; }
 }
 
-function updateSensors(sensors) {
-  const grid = document.getElementById('sensor-grid');
-  grid.innerHTML = Object.entries(SENSOR_META).map(([key, meta]) => {
-    const val = sensors[key];
-    const flagged = meta.warn(val);
-    const display = key === 'total_km' || key === 'km_since_service'
-      ? Math.round(val).toLocaleString()
-      : val;
+function getSimulatedHealth(){
+  const s=simState;
+  s.engine_temp_c=+(Math.max(70,Math.min(130,s.engine_temp_c+(Math.random()-0.5)*1.6))).toFixed(1);
+  s.rpm_avg=Math.round(Math.max(800,Math.min(4500,s.rpm_avg+(Math.random()-0.5)*80)));
+  s.battery_voltage=+(Math.max(11,Math.min(14.5,s.battery_voltage+(Math.random()-0.5)*0.04))).toFixed(2);
+  s.oil_life_pct=+(Math.max(0,s.oil_life_pct-Math.random()*0.05)).toFixed(1);
+  s.km_since_service=Math.round(s.km_since_service+Math.random()*0.3);
+  s.total_km=Math.round(s.total_km+Math.random()*0.2);
+  s.fuel_efficiency_kml=+(Math.max(6,Math.min(18,s.fuel_efficiency_kml+(Math.random()-0.5)*0.1))).toFixed(1);
+  let prob=0;
+  if(s.oil_life_pct<15)prob+=0.15;
+  if(s.km_since_service>10000)prob+=0.20;
+  if(s.battery_voltage<12.2)prob+=0.15;
+  if(s.engine_temp_c>105)prob+=0.20;
+  if(s.fault_code_count>0)prob+=0.30;
+  const score=+(Math.max(0,Math.min(100,(1-prob)*100))).toFixed(1);
+  let status,color;
+  if(score>=75){status='Excellent';color='#1D9E75';}
+  else if(score>=50){status='Good';color='#BA7517';}
+  else if(score>=25){status='Poor';color='#D85A30';}
+  else{status='Critical';color='#E24B4A';}
+  const recs=[];
+  if(s.oil_life_pct<15)recs.push('Oil change urgently needed');
+  if(s.km_since_service>10000)recs.push('Service overdue — schedule now');
+  if(s.battery_voltage<12.2)recs.push('Battery voltage low — check or replace');
+  if(s.engine_temp_c>105)recs.push('Engine running hot — check coolant');
+  if(s.fault_code_count>0)recs.push(s.fault_code_count+' fault code(s) detected');
+  if(!recs.length)recs.push('All systems normal — no action needed');
+  return{health_score:score,status,color,recommendations:recs,timestamp:new Date().toLocaleTimeString(),sensors:{...s}};
+}
+
+function applyHealthData(d){
+  const sc=d.health_score, col=d.color||'#1D9E75', s=d.sensors;
+  document.getElementById('hScore').textContent=sc.toFixed(1);
+  const statusEl=document.getElementById('hStatus');
+  statusEl.textContent=d.status.toUpperCase();
+  statusEl.style.color=col; statusEl.style.borderColor=col;
+  document.getElementById('hScore').style.color=col;
+  const arc=document.getElementById('arcPath');
+  arc.setAttribute('stroke-dashoffset',(204-(sc/100)*204).toFixed(1));
+  arc.setAttribute('stroke',col);
+  document.getElementById('lastUpdated').textContent=d.timestamp;
+  const fields=[
+    ['temp','engine_temp_c',s.engine_temp_c.toFixed(1),s.engine_temp_c>105?'bad':s.engine_temp_c>95?'warn':''],
+    ['rpm','rpm_avg',s.rpm_avg,''],
+    ['oilp','oil_pressure_psi',s.oil_pressure_psi.toFixed(1),s.oil_pressure_psi<20?'bad':s.oil_pressure_psi<25?'warn':''],
+    ['oill','oil_life_pct',s.oil_life_pct.toFixed(1),s.oil_life_pct<15?'bad':s.oil_life_pct<30?'warn':''],
+    ['fault','fault_code_count',s.fault_code_count,s.fault_code_count>0?'bad':''],
+    ['bat','battery_voltage',s.battery_voltage.toFixed(2),s.battery_voltage<12.2?'bad':s.battery_voltage<12.4?'warn':''],
+  ];
+  fields.forEach(([id,,val,cls])=>{
+    const el=document.getElementById('hv-'+id);
+    const card=document.getElementById('hc-'+id);
+    if(el) el.textContent=val;
+    if(card){card.className='sensor-card'+(cls?' '+cls:'');}
+    if(el){el.className='s-val'+(cls?' '+cls:'');}
+  });
+  document.getElementById('lv-temp').textContent=s.engine_temp_c.toFixed(1);
+  document.getElementById('lv-rpm').textContent=s.rpm_avg;
+  document.getElementById('lv-oilp').textContent=s.oil_pressure_psi.toFixed(1);
+  document.getElementById('lv-oill').textContent=s.oil_life_pct.toFixed(1);
+  document.getElementById('lv-fault').textContent=s.fault_code_count;
+  document.getElementById('lv-bat').textContent=s.battery_voltage.toFixed(2);
+  document.getElementById('lv-km').textContent=s.total_km.toLocaleString();
+  document.getElementById('lv-serv').textContent=s.km_since_service.toLocaleString();
+  document.getElementById('lv-daily').textContent=s.daily_km;
+  document.getElementById('lv-brake').textContent=s.hard_brakes_per_day;
+  document.getElementById('lv-fuel').textContent=s.fuel_efficiency_kml.toFixed(1);
+  document.getElementById('lv-score').textContent=sc.toFixed(1);
+  document.getElementById('lv-score').style.color=col;
+  document.getElementById('lv-status').textContent=d.status.toUpperCase();
+  document.getElementById('recsList').innerHTML=d.recommendations.map(r=>`<div class="rec-item"><div class="rec-dot"></div>${r}</div>`).join('');
+}
+
+async function poll(){
+  const {data}=await fetchLiveHealth();
+  if(data) applyHealthData(data);
+}
+function startLivePolling(){
+  poll();
+  if(liveInterval) clearInterval(liveInterval);
+  liveInterval=setInterval(poll,3000);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// CUSTOM CHECK
+// ═══════════════════════════════════════════════════════════════
+async function runCustomCheck(){
+  const btn=document.getElementById('customBtn');
+  const errEl=document.getElementById('customErr');
+  const resEl=document.getElementById('customResult');
+  errEl.className='error-msg'; resEl.className='custom-result';
+  btn.disabled=true; btn.innerHTML='<span class="spinner"></span>RUNNING...';
+  const payload={
+    engine_temp_c:parseFloat(document.getElementById('cf-temp').value),
+    rpm_avg:parseFloat(document.getElementById('cf-rpm').value),
+    oil_pressure_psi:parseFloat(document.getElementById('cf-oilp').value),
+    oil_life_pct:parseFloat(document.getElementById('cf-oill').value),
+    fault_code_count:parseFloat(document.getElementById('cf-fault').value),
+    battery_voltage:parseFloat(document.getElementById('cf-bat').value),
+    total_km:parseFloat(document.getElementById('cf-km').value),
+    km_since_service:parseFloat(document.getElementById('cf-serv').value),
+    daily_km:parseFloat(document.getElementById('cf-daily').value),
+    hard_brakes_per_day:parseFloat(document.getElementById('cf-brake').value),
+    fuel_efficiency_kml:parseFloat(document.getElementById('cf-fuel').value),
+  };
+  const {ok,data,error}=await fetchCustomHealth(payload);
+  btn.disabled=false; btn.innerHTML='RUN ML CHECK';
+  if(!ok||!data){
+    errEl.textContent='Error: '+(error||'Could not reach Flask backend. Is it running on localhost:5000?');
+    errEl.className='error-msg visible'; return;
+  }
+  document.getElementById('cr-score').textContent=data.health_score.toFixed(1);
+  document.getElementById('cr-score').style.color=data.color;
+  document.getElementById('cr-status').textContent=data.status;
+  document.getElementById('cr-status').style.color=data.color;
+  document.getElementById('cr-alert').textContent=data.alert?'YES — ALERT':'No alert';
+  document.getElementById('cr-alert').style.color=data.alert?'#E24B4A':'#1D9E75';
+  document.getElementById('cr-recs').innerHTML=data.recommendations.map(r=>`<div class="rec-item"><div class="rec-dot"></div>${r}</div>`).join('');
+  resEl.className='custom-result visible';
+}
+
+// ═══════════════════════════════════════════════════════════════
+// NEARBY SERVICE CENTRES — GOOGLE MAPS PLACES API
+// ═══════════════════════════════════════════════════════════════
+
+function loadNearbyShops(){
+  if(GMAPS_KEY === 'YOUR_GOOGLE_MAPS_API_KEY'){
+    // No key configured — show fallback static shops
+    showStaticShops();
+    return;
+  }
+
+  document.getElementById('shopGrid').innerHTML=
+    '<div class="shop-loading"><span class="spinner"></span> Detecting your location...</div>';
+
+  if(!navigator.geolocation){
+    showLocationError('Geolocation not supported by your browser.');
+    return;
+  }
+
+  navigator.geolocation.getCurrentPosition(
+    pos => {
+      userLatLng = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+      fetchPlacesNearby(userLatLng);
+    },
+    err => {
+      // Fallback: geocode city name from user profile
+      if(userData.city){
+        geocodeCity(userData.city);
+      } else {
+        showLocationError('Could not detect location. Please allow location access.');
+      }
+    },
+    { timeout: 8000 }
+  );
+}
+
+function geocodeCity(city){
+  const url = `https://maps.googleapis.com/maps/api/geocode/json?address=${encodeURIComponent(city)}&key=${GMAPS_KEY}`;
+  fetch(url)
+    .then(r=>r.json())
+    .then(data=>{
+      if(data.results && data.results.length>0){
+        const loc = data.results[0].geometry.location;
+        userLatLng = { lat: loc.lat, lng: loc.lng };
+        fetchPlacesNearby(userLatLng);
+      } else {
+        showLocationError('Could not find your city on the map.');
+      }
+    })
+    .catch(()=>showLocationError('Geocoding failed.'));
+}
+
+function fetchPlacesNearby(latlng){
+  document.getElementById('shopGrid').innerHTML=
+    '<div class="shop-loading"><span class="spinner"></span> Finding nearby car service centres...</div>';
+  document.getElementById('svcCity').textContent=
+    `${latlng.lat.toFixed(4)}, ${latlng.lng.toFixed(4)}`;
+
+  // Use Places API via a CORS-safe approach using the Places JS API loaded dynamically
+  loadGoogleMapsScript(latlng);
+}
+
+function loadGoogleMapsScript(latlng){
+  if(window.google && window.google.maps){
+    doPlacesSearch(latlng);
+    return;
+  }
+  const script = document.createElement('script');
+  script.src = `https://maps.googleapis.com/maps/api/js?key=${GMAPS_KEY}&libraries=places&callback=_gmapsReady`;
+  script.async = true;
+  script.defer = true;
+  window._gmapsLatlng = latlng;
+  window._gmapsReady = () => doPlacesSearch(latlng);
+  document.head.appendChild(script);
+}
+
+function doPlacesSearch(latlng){
+  const tempMap = document.createElement('div');
+  tempMap.style.display='none';
+  document.body.appendChild(tempMap);
+  const map = new google.maps.Map(tempMap, { center: latlng, zoom: 13 });
+  const service = new google.maps.places.PlacesService(map);
+
+  const request = {
+    location: new google.maps.LatLng(latlng.lat, latlng.lng),
+    radius: 5000,
+    keyword: 'car service centre automobile workshop',
+    type: ['car_repair']
+  };
+
+  service.nearbySearch(request, (results, status) => {
+    if(status === google.maps.places.PlacesServiceStatus.OK && results.length > 0){
+      // Fetch details for top 6
+      const top = results.slice(0, 6);
+      Promise.all(top.map(p => getPlaceDetails(service, p.place_id, latlng)))
+        .then(details => renderShops(details.filter(Boolean)));
+    } else {
+      showLocationError('No service centres found nearby. Try a different location.');
+    }
+  });
+}
+
+function getPlaceDetails(service, placeId, userLatlng){
+  return new Promise((resolve)=>{
+    service.getDetails({
+      placeId,
+      fields:['name','formatted_address','rating','user_ratings_total','geometry','opening_hours','reviews','website','formatted_phone_number','url']
+    }, (place, status)=>{
+      if(status !== google.maps.places.PlacesServiceStatus.OK){ resolve(null); return; }
+      const dist = haversineKm(userLatlng.lat, userLatlng.lng,
+        place.geometry.location.lat(), place.geometry.location.lng());
+      resolve({ ...place, dist });
+    });
+  });
+}
+
+function haversineKm(lat1,lng1,lat2,lng2){
+  const R=6371, dLat=(lat2-lat1)*Math.PI/180, dLng=(lng2-lng1)*Math.PI/180;
+  const a=Math.sin(dLat/2)**2+Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLng/2)**2;
+  return +(R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a))).toFixed(1);
+}
+
+function renderShops(shops){
+  if(!shops.length){ showStaticShops(); return; }
+
+  // Update location label with reverse geocoded area
+  if(shops[0].formatted_address){
+    const parts = shops[0].formatted_address.split(',');
+    document.getElementById('svcCity').textContent = parts.slice(-3).join(',').trim();
+  }
+
+  shopsLoaded = true;
+
+  document.getElementById('shopGrid').innerHTML = shops.map((shop, idx) => {
+    const rating = shop.rating || 0;
+    const ratingCount = shop.user_ratings_total || 0;
+    const stars = '★'.repeat(Math.round(rating)) + '☆'.repeat(5-Math.round(rating));
+    const isOpen = shop.opening_hours?.isOpen?.() ?? null;
+    const openBadge = isOpen===null ? '' :
+      isOpen ? '<span class="shop-open open">OPEN</span>' : '<span class="shop-open closed">CLOSED</span>';
+
+    const reviewsHtml = shop.reviews && shop.reviews.length > 0
+      ? `<div class="reviews-section">
+          <button class="reviews-toggle" onclick="toggleReviews(${idx})">▼ Show ${Math.min(shop.reviews.length,3)} Google Reviews</button>
+          <div class="reviews-list" id="reviews-${idx}">
+            ${shop.reviews.slice(0,3).map(r=>`
+              <div class="review-item">
+                <div class="review-author">
+                  <span>${escHtml(r.author_name)}</span>
+                  <span>${'★'.repeat(r.rating)}</span>
+                </div>
+                <div class="review-text">${escHtml(r.text.substring(0,180))}${r.text.length>180?'…':''}</div>
+              </div>`).join('')}
+          </div>
+        </div>` : '';
+
+    const mapsUrl = shop.url ||
+      `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(shop.formatted_address)}&travelmode=driving`;
+
     return `
-      <div class="sensor-item ${flagged ? 'flagged' : ''}">
-        <div class="sensor-name">${meta.label}</div>
-        <div class="sensor-value ${flagged ? 'flagged' : ''}">${display}</div>
-        <div class="sensor-unit">${meta.unit}</div>
-      </div>`;
+    <div class="shop-card">
+      ${openBadge}
+      <div class="shop-name">${escHtml(shop.name)}</div>
+      <div class="shop-dist">
+        <svg viewBox="0 0 24 24" style="width:10px;height:10px;fill:var(--green);"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+        ${shop.dist} km away
+      </div>
+      <div class="shop-addr">${escHtml(shop.formatted_address||'')}</div>
+      <div>
+        <span class="stars">${stars}</span>
+        <span class="rating-num">${rating.toFixed(1)} (${ratingCount.toLocaleString()} reviews)</span>
+      </div>
+      ${shop.formatted_phone_number ? `<div style="font-size:0.72rem;color:var(--text3);margin-top:0.3rem;">📞 ${escHtml(shop.formatted_phone_number)}</div>` : ''}
+      ${reviewsHtml}
+      <a class="directions-btn" href="${mapsUrl}" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24"><path d="M21.71 11.29l-9-9a1 1 0 0 0-1.42 0l-9 9a1 1 0 0 0 0 1.42l9 9a1 1 0 0 0 1.42 0l9-9a1 1 0 0 0 0-1.42zM14 14.5V12h-4v3H8v-4a1 1 0 0 1 1-1h5V7.5l3.5 3.5-3.5 3.5z"/></svg>
+        GET DIRECTIONS
+      </a>
+    </div>`;
   }).join('');
 }
 
-function updateHistory(score, color) {
-  history.push(score);
-  if (history.length > HISTORY_MAX) history.shift();
-
-  const w = 600, h = 100, pad = 4;
-  const n = history.length;
-  if (n < 2) return;
-
-  const xStep = (w - pad * 2) / (HISTORY_MAX - 1);
-  const xOffset = (HISTORY_MAX - n) * xStep;
-
-  const pts = history.map((s, i) => {
-    const x = pad + xOffset + i * xStep;
-    const y = h - pad - (s / 100) * (h - pad * 2);
-    return [x, y];
-  });
-
-  const line = pts.map((p, i) => (i === 0 ? `M${p[0]},${p[1]}` : `L${p[0]},${p[1]}`)).join(' ');
-  const last = pts[pts.length - 1];
-  const first = pts[0];
-  const area = `${line} L${last[0]},${h} L${first[0]},${h} Z`;
-
-  document.getElementById('chart-line').setAttribute('d', line);
-  document.getElementById('chart-line').style.stroke = color;
-  document.getElementById('chart-fill').setAttribute('d', area);
-  document.getElementById('chart-fill').style.fill = color;
-}
-
-async function poll() {
-  try {
-    const res  = await fetch('/api/health');
-    const data = await res.json();
-
-    updateGauge(data.health_score, data.color);
-    updateStatus(data.status, data.color, data.alert);
-    updateRecs(data.recommendations);
-    updateSensors(data.sensors);
-    updateHistory(data.health_score, data.color);
-
-    document.getElementById('last-update').textContent =
-      `Last updated: ${data.timestamp}`;
-  } catch (e) {
-    console.error('Poll failed:', e);
+function toggleReviews(idx){
+  const list = document.getElementById('reviews-'+idx);
+  const btn = list.previousElementSibling;
+  if(list.classList.contains('show')){
+    list.classList.remove('show');
+    btn.textContent = btn.textContent.replace('▲ Hide','▼ Show');
+  } else {
+    list.classList.add('show');
+    btn.textContent = btn.textContent.replace('▼ Show','▲ Hide');
   }
 }
 
-poll();
-setInterval(poll, 3000);
+function escHtml(str){
+  if(!str) return '';
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function showLocationError(msg){
+  document.getElementById('shopGrid').innerHTML=`
+    <div class="loc-err">
+      <p>⚠️ ${msg}</p>
+      <button onclick="loadNearbyShops()">Try Again</button>
+      <button class="use-manual-btn" onclick="showStaticShops()">Use Sample Data Instead</button>
+    </div>`;
+}
+
+// Fallback static shops (used when no API key or location denied)
+function showStaticShops(){
+  shopsLoaded = true;
+  document.getElementById('svcCity').textContent = userData.city || 'Your City';
+  const shops=[
+    {name:'SpeedFix Auto Works',dist:'1.2',rating:4.7,rc:312,open:true,addr:'MG Road, Near Central Mall',phone:'+91 98765 43210',
+     reviews:[{author:'Rahul M.',stars:5,text:'Excellent service! Fixed my engine in just 2 hours. Very transparent pricing.'},
+              {author:'Priya S.',stars:4,text:'Good service, a bit of waiting time but quality work done.'}],
+     svcs:[['Oil Change','₹799'],['Engine Scan','₹499'],['Battery Check','₹199']]},
+    {name:'AutoZone Pro Service',dist:'2.4',rating:4.5,rc:218,open:true,addr:'Koramangala 5th Block',phone:'+91 99887 76655',
+     reviews:[{author:'Amit K.',stars:5,text:'Best car service in the area. Highly recommended!'},
+              {author:'Sneha R.',stars:4,text:'Professional staff and quick turnaround.'}],
+     svcs:[['Full Service','₹2,499'],['Tyre Rotation','₹399'],['Brake Pad','₹1,299']]},
+    {name:'QuickLube Express',dist:'3.1',rating:4.3,rc:178,open:false,addr:'HSR Layout Sector 2',phone:'+91 80000 11223',
+     reviews:[{author:'Dev P.',stars:4,text:'Quick oil change, no appointment needed. Prices are fair.'}],
+     svcs:[['Oil & Filter','₹699'],['AC Service','₹1,299'],['Wheel Align','₹599']]},
+    {name:'Precision Motors',dist:'4.8',rating:4.8,rc:524,open:true,addr:'Whitefield Main Road',phone:'+91 90909 08080',
+     reviews:[{author:'Kavya T.',stars:5,text:'They found an issue others missed. Very thorough diagnostic.'},
+              {author:'Siddharth N.',stars:5,text:'Premium service at fair prices. My go-to workshop.'}],
+     svcs:[['Full Diagnostic','₹999'],['Clutch Repair','₹4,999'],['Coolant Flush','₹599']]},
+  ];
+
+  document.getElementById('shopGrid').innerHTML = shops.map((s, idx) => {
+    const stars = '★'.repeat(Math.round(s.rating))+'☆'.repeat(5-Math.round(s.rating));
+    const mapsQ = encodeURIComponent(s.name+' '+s.addr);
+    const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${mapsQ}`;
+    const dirUrl = `https://www.google.com/maps/dir/?api=1&destination=${mapsQ}&travelmode=driving`;
+    return `
+    <div class="shop-card">
+      <span class="shop-open ${s.open?'open':'closed'}">${s.open?'OPEN':'CLOSED'}</span>
+      <div class="shop-name">${s.name}</div>
+      <div class="shop-dist">
+        <svg viewBox="0 0 24 24" style="width:10px;height:10px;fill:var(--green);"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+        ${s.dist} km away
+      </div>
+      <div class="shop-addr">${s.addr}</div>
+      <div><span class="stars">${stars}</span><span class="rating-num">${s.rating} (${s.rc} reviews)</span></div>
+      <div style="font-size:0.72rem;color:var(--text3);margin-top:0.3rem;">📞 ${s.phone}</div>
+      <div class="shop-services">
+        ${s.svcs.map(sv=>`<div class="shop-svc-row"><span>${sv[0]}</span><span class="shop-price">${sv[1]}</span></div>`).join('')}
+      </div>
+      <div class="reviews-section">
+        <button class="reviews-toggle" onclick="toggleReviews('s${idx}')">▼ Show ${s.reviews.length} Reviews</button>
+        <div class="reviews-list" id="reviews-s${idx}">
+          ${s.reviews.map(r=>`
+            <div class="review-item">
+              <div class="review-author"><span>${r.author}</span><span>${'★'.repeat(r.stars)}</span></div>
+              <div class="review-text">${r.text}</div>
+            </div>`).join('')}
+        </div>
+      </div>
+      <a class="directions-btn" href="${dirUrl}" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" style="width:12px;height:12px;fill:#fff;"><path d="M21.71 11.29l-9-9a1 1 0 0 0-1.42 0l-9 9a1 1 0 0 0 0 1.42l9 9a1 1 0 0 0 1.42 0l9-9a1 1 0 0 0 0-1.42zM14 14.5V12h-4v3H8v-4a1 1 0 0 1 1-1h5V7.5l3.5 3.5-3.5 3.5z"/></svg>
+        GET DIRECTIONS
+      </a>
+    </div>`;
+  }).join('');
+}
 </script>
 </body>
 </html>
