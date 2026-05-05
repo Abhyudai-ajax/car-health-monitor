@@ -13,7 +13,7 @@ app = Flask(__name__)
 # Development: allow all origins
 # Production: replace "*" with your actual frontend URL
 # e.g. CORS(app, origins=["https://yourfrontend.com"])
-CORS(app, origins=["http://127.0.0.1:5500/templates/dashboard.html"])
+CORS(app, origins=["http://127.0.0.1:5500"])
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
