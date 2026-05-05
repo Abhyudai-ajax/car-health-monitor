@@ -103,11 +103,8 @@ def custom_health():
     result = get_health(data)
     return jsonify(result)
 
-if __name__ == '__main__':
-    print("=" * 50)
-    print("  Car Health Dashboard running!")
-    print("  Open: Render URL (not localhost)")
-    print("=" * 50)
+import os
 
+if __name__ == '__main__':
     port = int(os.environ.get("PORT", 5000))
     app.run(host="0.0.0.0", port=port, debug=False)
